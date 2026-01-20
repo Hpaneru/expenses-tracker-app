@@ -149,7 +149,7 @@ class AppTheme {
       hintStyle: GoogleFonts.inter(color: lightTextSecondary),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: primaryColor.withOpacity(0.1),
+      backgroundColor: primaryColor.withValues(alpha: 0.1),
       labelStyle: GoogleFonts.inter(
         color: primaryColor,
         fontWeight: FontWeight.w500,
@@ -282,9 +282,9 @@ class AppTheme {
       hintStyle: GoogleFonts.inter(color: darkTextSecondary),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: primaryColor.withOpacity(0.2),
+      backgroundColor: primaryColor.withValues(alpha: 0.2),
       labelStyle: GoogleFonts.inter(
-        color: primaryColor.withOpacity(0.9),
+        color: primaryColor.withValues(alpha: 0.9),
         fontWeight: FontWeight.w500,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

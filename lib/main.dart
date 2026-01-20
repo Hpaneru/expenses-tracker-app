@@ -2,16 +2,21 @@ import 'package:flutter/material.dart' hide ThemeMode;
 import 'package:flutter/material.dart' as material show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'core/constants/theme_mode.dart' as app_theme;
 import 'core/di/injector.dart';
 import 'core/theme/app_theme.dart';
-import 'features/expenses/bloc/expense_cubit.dart';
 import 'features/expenses/screens/home_screen.dart';
 import 'features/theme/bloc/theme_cubit.dart';
 import 'features/theme/bloc/theme_state.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   await setupDependencies();
 
   // Set system UI overlay style
@@ -27,11 +32,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => sl<ThemeCubit>()),
-        BlocProvider(create: (context) => sl<ExpenseCubit>()),
-      ],
+    return BlocProvider(
+      create: (context) => sl<ThemeCubit>(),
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {
           return MaterialApp(

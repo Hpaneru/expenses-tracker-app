@@ -1,4 +1,4 @@
-package com.example.expenses_tracker_app
+package com.expenses_tracker_app
 
 import io.flutter.embedding.android.FlutterActivity
 

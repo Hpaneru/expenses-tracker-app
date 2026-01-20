@@ -9,6 +9,7 @@ import '../widgets/expense_filter_chip.dart';
 import '../widgets/expense_summary_card.dart';
 import 'add_expense_screen.dart';
 import 'settings_screen.dart';
+import '../../../core/di/injector.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,12 +22,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    context.read<ExpenseCubit>().loadExpenses();
-  }
-
-  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -34,185 +29,199 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Expense Tracker'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
-              );
-            },
-          ),
-        ],
-      ),
-      body: BlocBuilder<ExpenseCubit, ExpenseState>(
-        builder: (context, state) {
-          if (state.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          return Column(
-            children: [
-              // Summary Card
-              ExpenseSummaryCard(
-                totalAmount: state.totalAmount,
-                expenseCount: state.expenses.length,
-              ),
-
-              // Search Bar
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: 'Search expenses...',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              _searchController.clear();
-                              context.read<ExpenseCubit>().searchExpenses('');
-                            },
-                          )
-                        : null,
-                  ),
-                  onChanged: (value) {
-                    context.read<ExpenseCubit>().searchExpenses(value);
+    return BlocProvider(
+      create: (context) => sl<ExpenseCubit>(),
+      child: Builder(
+        builder: (context) {
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Expense Tracker'),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SettingsScreen(),
+                      ),
+                    );
                   },
                 ),
-              ),
+              ],
+            ),
+            body: BlocBuilder<ExpenseCubit, ExpenseState>(
+              builder: (context, state) {
+                if (state.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-              // Filter Chips
-              SizedBox(
-                height: 50,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                return Column(
                   children: [
-                    ExpenseFilterChip(
-                      label: 'All',
-                      isSelected: state.filter == ExpenseFilter.all,
-                      onTap: () {
-                        context.read<ExpenseCubit>().applyFilter(
-                          ExpenseFilter.all,
-                        );
-                      },
+                    // Summary Card
+                    ExpenseSummaryCard(
+                      totalAmount: state.totalAmount,
+                      expenseCount: state.expenses.length,
                     ),
-                    ExpenseFilterChip(
-                      label: 'Today',
-                      isSelected: state.filter == ExpenseFilter.today,
-                      onTap: () {
-                        context.read<ExpenseCubit>().applyFilter(
-                          ExpenseFilter.today,
-                        );
-                      },
-                    ),
-                    ExpenseFilterChip(
-                      label: 'This Week',
-                      isSelected: state.filter == ExpenseFilter.thisWeek,
-                      onTap: () {
-                        context.read<ExpenseCubit>().applyFilter(
-                          ExpenseFilter.thisWeek,
-                        );
-                      },
-                    ),
-                    ExpenseFilterChip(
-                      label: 'This Month',
-                      isSelected: state.filter == ExpenseFilter.thisMonth,
-                      onTap: () {
-                        context.read<ExpenseCubit>().applyFilter(
-                          ExpenseFilter.thisMonth,
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
 
-              const SizedBox(height: 8),
-
-              // Category Filter
-              if (state.categoryFilter != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      Chip(
-                        label: Text(state.categoryFilter!.displayName),
-                        onDeleted: () {
-                          context.read<ExpenseCubit>().applyCategoryFilter(
-                            null,
-                          );
+                    // Search Bar
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: TextField(
+                        controller: _searchController,
+                        decoration: InputDecoration(
+                          hintText: 'Search expenses...',
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    context.read<ExpenseCubit>().searchExpenses(
+                                      '',
+                                    );
+                                  },
+                                )
+                              : null,
+                        ),
+                        onChanged: (value) {
+                          context.read<ExpenseCubit>().searchExpenses(value);
                         },
                       ),
-                    ],
-                  ),
-                ),
+                    ),
 
-              // Expense List
-              Expanded(
-                child: state.expenses.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                    // Filter Chips
+                    SizedBox(
+                      height: 50,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        children: [
+                          ExpenseFilterChip(
+                            label: 'All',
+                            isSelected: state.filter == ExpenseFilter.all,
+                            onTap: () {
+                              context.read<ExpenseCubit>().applyFilter(
+                                ExpenseFilter.all,
+                              );
+                            },
+                          ),
+                          ExpenseFilterChip(
+                            label: 'Today',
+                            isSelected: state.filter == ExpenseFilter.today,
+                            onTap: () {
+                              context.read<ExpenseCubit>().applyFilter(
+                                ExpenseFilter.today,
+                              );
+                            },
+                          ),
+                          ExpenseFilterChip(
+                            label: 'This Week',
+                            isSelected: state.filter == ExpenseFilter.thisWeek,
+                            onTap: () {
+                              context.read<ExpenseCubit>().applyFilter(
+                                ExpenseFilter.thisWeek,
+                              );
+                            },
+                          ),
+                          ExpenseFilterChip(
+                            label: 'This Month',
+                            isSelected: state.filter == ExpenseFilter.thisMonth,
+                            onTap: () {
+                              context.read<ExpenseCubit>().applyFilter(
+                                ExpenseFilter.thisMonth,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    // Category Filter
+                    if (state.categoryFilter != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
                           children: [
-                            Icon(
-                              Icons.receipt_long_outlined,
-                              size: 80,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.secondary.withOpacity(0.3),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'No expenses yet',
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.secondary,
-                                  ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Tap + to add your first expense',
-                              style: Theme.of(context).textTheme.bodyMedium,
+                            Chip(
+                              label: Text(state.categoryFilter!.displayName),
+                              onDeleted: () {
+                                context
+                                    .read<ExpenseCubit>()
+                                    .applyCategoryFilter(null);
+                              },
                             ),
                           ],
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 80),
-                        itemCount: state.expenses.length,
-                        itemBuilder: (context, index) {
-                          final expense = state.expenses[index];
-                          return _ExpenseItem(expense: expense);
-                        },
                       ),
-              ),
-            ],
+
+                    // Expense List
+                    Expanded(
+                      child: state.expenses.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.receipt_long_outlined,
+                                    size: 80,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary
+                                        .withValues(alpha: 0.3),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'No expenses yet',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.secondary,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Tap + to add your first expense',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                ],
+                              ),
+                            )
+                          : ListView.builder(
+                              padding: const EdgeInsets.only(bottom: 80),
+                              itemCount: state.expenses.length,
+                              itemBuilder: (context, index) {
+                                final expense = state.expenses[index];
+                                return _ExpenseItem(expense: expense);
+                              },
+                            ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            floatingActionButton: FloatingActionButton.extended(
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AddExpenseScreen(),
+                  ),
+                );
+                context.read<ExpenseCubit>().loadExpenses();
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Add Expense'),
+            ),
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final result = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(builder: (context) => const AddExpenseScreen()),
-          );
-          if (result == true) {
-            if (mounted) {
-              context.read<ExpenseCubit>().loadExpenses();
-            }
-          }
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Add Expense'),
       ),
     );
   }
@@ -230,7 +239,7 @@ class _ExpenseItem extends StatelessWidget {
         motion: const ScrollMotion(),
         children: [
           SlidableAction(
-            onPressed: (context) async {
+            onPressed: (_) async {
               final result = await Navigator.push<bool>(
                 context,
                 MaterialPageRoute(
@@ -249,7 +258,7 @@ class _ExpenseItem extends StatelessWidget {
             label: 'Edit',
           ),
           SlidableAction(
-            onPressed: (context) {
+            onPressed: (_) {
               _showDeleteDialog(context);
             },
             backgroundColor: Colors.red,
@@ -269,7 +278,9 @@ class _ExpenseItem extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(

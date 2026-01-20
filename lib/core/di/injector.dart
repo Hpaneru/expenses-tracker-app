@@ -7,6 +7,7 @@ import '../../data/repositories/expense_repository_impl.dart';
 import '../../domain/models/expense.dart';
 import '../../domain/repositories/expense_repository.dart';
 import '../../features/expenses/bloc/expense_cubit.dart';
+import '../../features/expenses/bloc/add_expense_cubit.dart';
 import '../../features/theme/bloc/theme_cubit.dart';
 
 final sl = GetIt.instance;
@@ -34,4 +35,5 @@ Future<void> setupDependencies() async {
   // Cubits
   sl.registerFactory(() => ThemeCubit(sl()));
   sl.registerFactory(() => ExpenseCubit(sl()));
+  sl.registerFactory(() => AddExpenseCubit(sl()));
 }

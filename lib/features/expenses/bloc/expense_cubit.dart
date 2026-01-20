@@ -7,7 +7,9 @@ import 'expense_state.dart';
 class ExpenseCubit extends Cubit<ExpenseState> {
   final ExpenseRepository repository;
 
-  ExpenseCubit(this.repository) : super(ExpenseState.initial());
+  ExpenseCubit(this.repository) : super(ExpenseState.initial()) {
+    loadExpenses();
+  }
 
   Future<void> loadExpenses() async {
     emit(state.copyWith(isLoading: true, clearError: true));
@@ -15,44 +17,23 @@ class ExpenseCubit extends Cubit<ExpenseState> {
     final result = await repository.getAllExpenses();
 
     result.match(
-      (failure) {
-        emit(state.copyWith(isLoading: false, error: failure.message));
-      },
+      (failure) =>
+          emit(state.copyWith(isLoading: false, error: failure.message)),
       (expenses) {
-        expenses.sort((a, b) => b.date.compareTo(a.date));
+        final sorted = List<Expense>.from(expenses)
+          ..sort((a, b) => b.date.compareTo(a.date));
 
-        final totalAmount = expenses.fold(
-          0.0,
-          (sum, expense) => sum + expense.amount,
+        _emitFiltered(
+          allExpenses: sorted,
+          filter: state.filter,
+          categoryFilter: state.categoryFilter,
+          startDate: state.startDate,
+          endDate: state.endDate,
+          searchQuery: state.searchQuery,
+          isLoading: false,
+          clearError: true,
         );
-
-        emit(
-          state.copyWith(
-            expenses: expenses,
-            isLoading: false,
-            totalAmount: totalAmount,
-          ),
-        );
-
-        applyFilter(state.filter);
       },
-    );
-  }
-
-  Future<void> addExpense(Expense expense) async {
-    final result = await repository.addExpense(expense);
-
-    result.match(
-      (failure) => emit(state.copyWith(error: failure.message)),
-      (_) async => loadExpenses(),
-    );
-  }
-
-  Future<void> updateExpense(Expense expense) async {
-    final result = await repository.updateExpense(expense);
-    result.match(
-      (failure) => emit(state.copyWith(error: failure.message)),
-      (_) async => loadExpenses(),
     );
   }
 
@@ -65,111 +46,148 @@ class ExpenseCubit extends Cubit<ExpenseState> {
   }
 
   void applyFilter(ExpenseFilter filter, {DateTime? start, DateTime? end}) {
-    final now = DateTime.now();
-    List<Expense> filteredExpenses = state.expenses;
-
-    switch (filter) {
-      case ExpenseFilter.today:
-        final startOfDay = DateTimeUtils.getStartOfDay(now);
-        final endOfDay = DateTimeUtils.getEndOfDay(now);
-        filteredExpenses = state.expenses.where((expense) {
-          return expense.date.isAfter(startOfDay) &&
-              expense.date.isBefore(endOfDay);
-        }).toList();
-        break;
-
-      case ExpenseFilter.thisWeek:
-        final startOfWeek = DateTimeUtils.getStartOfWeek(now);
-        final endOfWeek = DateTimeUtils.getEndOfWeek(now);
-        filteredExpenses = state.expenses.where((expense) {
-          return expense.date.isAfter(startOfWeek) &&
-              expense.date.isBefore(endOfWeek);
-        }).toList();
-        break;
-
-      case ExpenseFilter.thisMonth:
-        final startOfMonth = DateTimeUtils.getStartOfMonth(now);
-        final endOfMonth = DateTimeUtils.getEndOfMonth(now);
-        filteredExpenses = state.expenses.where((expense) {
-          return expense.date.isAfter(startOfMonth) &&
-              expense.date.isBefore(endOfMonth);
-        }).toList();
-        break;
-
-      case ExpenseFilter.custom:
-        if (start != null && end != null) {
-          filteredExpenses = state.expenses.where((expense) {
-            return expense.date.isAfter(start) && expense.date.isBefore(end);
-          }).toList();
-        }
-        break;
-
-      case ExpenseFilter.all:
-        filteredExpenses = state.expenses;
-        break;
-    }
-
-    // Apply category filter if set
-    if (state.categoryFilter != null) {
-      filteredExpenses = filteredExpenses
-          .where((expense) => expense.category == state.categoryFilter)
-          .toList();
-    }
-
-    final totalAmount = filteredExpenses.fold(
-      0.0,
-      (sum, expense) => sum + expense.amount,
-    );
-
-    emit(
-      state.copyWith(
-        filter: filter,
-        expenses: filteredExpenses,
-        startDate: start,
-        endDate: end,
-        totalAmount: totalAmount,
-      ),
+    _emitFiltered(
+      filter: filter,
+      startDate: start,
+      endDate: end,
+      clearError: true,
     );
   }
 
   void applyCategoryFilter(ExpenseCategory? category) {
-    emit(
-      state.copyWith(
-        categoryFilter: category,
-        clearCategoryFilter: category == null,
-      ),
-    );
-    applyFilter(state.filter, start: state.startDate, end: state.endDate);
+    _emitFiltered(categoryFilter: category, clearError: true);
   }
 
   void clearFilters() {
-    emit(
-      state.copyWith(
-        filter: ExpenseFilter.all,
-        clearCategoryFilter: true,
-        clearDateRange: true,
-      ),
+    _emitFiltered(
+      filter: ExpenseFilter.all,
+      categoryFilter: null,
+      startDate: null,
+      endDate: null,
+      searchQuery: '',
+      clearError: true,
     );
-    loadExpenses();
   }
 
   void searchExpenses(String query) {
-    if (query.isEmpty) {
-      applyFilter(state.filter);
-      return;
+    _emitFiltered(searchQuery: query.trim(), clearError: true);
+  }
+
+  void _emitFiltered({
+    List<Expense>? allExpenses,
+    ExpenseFilter? filter,
+    ExpenseCategory? categoryFilter,
+    DateTime? startDate,
+    DateTime? endDate,
+    String? searchQuery,
+    bool? isLoading,
+    bool clearError = false,
+  }) {
+    final effectiveAllExpenses = allExpenses ?? state.allExpenses;
+    final effectiveFilter = filter ?? state.filter;
+    final effectiveCategoryFilter = categoryFilter ?? state.categoryFilter;
+    final effectiveStartDate = startDate ?? state.startDate;
+    final effectiveEndDate = endDate ?? state.endDate;
+    final effectiveSearchQuery = searchQuery ?? state.searchQuery;
+
+    var filtered = _applyDateFilter(
+      effectiveAllExpenses,
+      effectiveFilter,
+      effectiveStartDate,
+      effectiveEndDate,
+    );
+
+    if (effectiveCategoryFilter != null) {
+      filtered = filtered
+          .where((expense) => expense.category == effectiveCategoryFilter)
+          .toList();
     }
 
-    final filteredExpenses = state.expenses.where((expense) {
-      return expense.title.toLowerCase().contains(query.toLowerCase()) ||
-          (expense.description?.toLowerCase().contains(query.toLowerCase()) ??
-              false);
-    }).toList();
+    if (effectiveSearchQuery.isNotEmpty) {
+      final query = effectiveSearchQuery.toLowerCase();
+      filtered = filtered.where((expense) {
+        final titleMatch = expense.title.toLowerCase().contains(query);
+        final descriptionMatch =
+            expense.description?.toLowerCase().contains(query) ?? false;
+        return titleMatch || descriptionMatch;
+      }).toList();
+    }
 
-    final totalAmount = filteredExpenses.fold(
+    filtered.sort((a, b) => b.date.compareTo(a.date));
+
+    final totalAmount = filtered.fold<double>(
       0.0,
       (sum, expense) => sum + expense.amount,
     );
 
-    emit(state.copyWith(expenses: filteredExpenses, totalAmount: totalAmount));
+    emit(
+      state.copyWith(
+        allExpenses: effectiveAllExpenses,
+        expenses: filtered,
+        filter: effectiveFilter,
+        categoryFilter: effectiveCategoryFilter,
+        startDate: effectiveFilter == ExpenseFilter.custom
+            ? effectiveStartDate
+            : null,
+        endDate: effectiveFilter == ExpenseFilter.custom
+            ? effectiveEndDate
+            : null,
+        searchQuery: effectiveSearchQuery,
+        totalAmount: totalAmount,
+        isLoading: isLoading ?? false,
+        clearError: clearError,
+        clearDateRange: effectiveFilter != ExpenseFilter.custom,
+      ),
+    );
+  }
+
+  List<Expense> _applyDateFilter(
+    List<Expense> source,
+    ExpenseFilter filter,
+    DateTime? start,
+    DateTime? end,
+  ) {
+    final now = DateTime.now();
+    DateTime? rangeStart;
+    DateTime? rangeEnd;
+
+    switch (filter) {
+      case ExpenseFilter.today:
+        rangeStart = DateTimeUtils.getStartOfDay(now);
+        rangeEnd = DateTimeUtils.getEndOfDay(now);
+        break;
+      case ExpenseFilter.thisWeek:
+        final startOfWeek = DateTimeUtils.getStartOfWeek(now);
+        final endOfWeek = DateTimeUtils.getEndOfWeek(now);
+        rangeStart = DateTimeUtils.getStartOfDay(startOfWeek);
+        rangeEnd = DateTimeUtils.getEndOfDay(endOfWeek);
+        break;
+      case ExpenseFilter.thisMonth:
+        rangeStart = DateTimeUtils.getStartOfMonth(now);
+        rangeEnd = DateTimeUtils.getEndOfMonth(now);
+        break;
+      case ExpenseFilter.custom:
+        if (start != null && end != null) {
+          rangeStart = DateTimeUtils.getStartOfDay(start);
+          rangeEnd = DateTimeUtils.getEndOfDay(end);
+        }
+        break;
+      case ExpenseFilter.all:
+        return List<Expense>.from(source);
+    }
+
+    if (rangeStart == null || rangeEnd == null) {
+      return List<Expense>.from(source);
+    }
+
+    return source
+        .where(
+          (expense) => _isWithinRange(expense.date, rangeStart!, rangeEnd!),
+        )
+        .toList();
+  }
+
+  bool _isWithinRange(DateTime date, DateTime start, DateTime end) {
+    return !date.isBefore(start) && !date.isAfter(end);
   }
 }

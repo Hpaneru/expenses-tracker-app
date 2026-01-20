@@ -27,21 +27,23 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           BlocBuilder<ThemeCubit, ThemeState>(
             builder: (context, state) {
-              return Column(
-                children: app_theme.ThemeMode.values.map((mode) {
-                  return RadioListTile<app_theme.ThemeMode>(
-                    title: Text(mode.displayName),
-                    subtitle: Text(_getThemeDescription(mode)),
-                    value: mode,
-                    groupValue: state.themeMode,
-                    onChanged: (value) {
-                      if (value != null) {
-                        context.read<ThemeCubit>().changeTheme(value);
-                      }
-                    },
-                    secondary: Icon(mode.icon),
-                  );
-                }).toList(),
+              return RadioGroup<app_theme.ThemeMode>(
+                groupValue: state.themeMode,
+                onChanged: (value) {
+                  if (value != null) {
+                    context.read<ThemeCubit>().changeTheme(value);
+                  }
+                },
+                child: Column(
+                  children: app_theme.ThemeMode.values.map((mode) {
+                    return RadioListTile<app_theme.ThemeMode>(
+                      title: Text(mode.displayName),
+                      subtitle: Text(_getThemeDescription(mode)),
+                      value: mode,
+                      secondary: Icon(mode.icon),
+                    );
+                  }).toList(),
+                ),
               );
             },
           ),
@@ -65,7 +67,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           ListTile(
             title: const Text('Developer'),
-            subtitle: const Text('Flutter Expense Tracker'),
+            subtitle: const Text('Made with ❤️ by HP'),
             leading: const Icon(Icons.code),
           ),
         ],

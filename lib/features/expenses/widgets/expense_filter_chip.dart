@@ -21,7 +21,9 @@ class ExpenseFilterChip extends StatelessWidget {
         selected: isSelected,
         onSelected: (_) => onTap(),
         backgroundColor: Theme.of(context).colorScheme.surface,
-        selectedColor: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+        selectedColor: Theme.of(
+          context,
+        ).colorScheme.primary.withValues(alpha: 0.2),
         labelStyle: TextStyle(
           color: isSelected
               ? Theme.of(context).colorScheme.primary

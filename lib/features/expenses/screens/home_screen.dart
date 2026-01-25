@@ -27,6 +27,32 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  Future<void> _showCustomDateRangePicker(
+    BuildContext context,
+    ExpenseState state,
+  ) async {
+    DateTime? startDate =
+        state.startDate ?? DateTime.now().subtract(const Duration(days: 30));
+    DateTime? endDate = state.endDate ?? DateTime.now();
+
+    final DateTimeRange? picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      initialDateRange: DateTimeRange(start: startDate, end: endDate),
+    );
+
+    if (picked != null) {
+      if (context.mounted) {
+        context.read<ExpenseCubit>().applyFilter(
+          ExpenseFilter.custom,
+          start: picked.start,
+          end: picked.end,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -133,11 +159,38 @@ class _HomeScreenState extends State<HomeScreen> {
                               );
                             },
                           ),
+                          ExpenseFilterChip(
+                            label: 'Custom',
+                            isSelected: state.filter == ExpenseFilter.custom,
+                            onTap: () async {
+                              await _showCustomDateRangePicker(context, state);
+                            },
+                          ),
                         ],
                       ),
                     ),
 
                     const SizedBox(height: 8),
+
+                    // Custom Date Range Display
+                    if (state.filter == ExpenseFilter.custom &&
+                        state.startDate != null &&
+                        state.endDate != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            Chip(
+                              label: Text(
+                                '${DateTimeUtils.formatDate(state.startDate!)} - ${DateTimeUtils.formatDate(state.endDate!)}',
+                              ),
+                              onDeleted: () {
+                                context.read<ExpenseCubit>().clearFilters();
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
 
                     // Category Filter
                     if (state.categoryFilter != null)
@@ -209,13 +262,14 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             floatingActionButton: FloatingActionButton.extended(
               onPressed: () async {
+                final expenseCubit = context.read<ExpenseCubit>();
                 await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const AddExpenseScreen(),
                   ),
                 );
-                context.read<ExpenseCubit>().loadExpenses();
+                expenseCubit.loadExpenses();
               },
               icon: const Icon(Icons.add),
               label: const Text('Add Expense'),
@@ -240,16 +294,15 @@ class _ExpenseItem extends StatelessWidget {
         children: [
           SlidableAction(
             onPressed: (_) async {
-              final result = await Navigator.push<bool>(
+              await Navigator.push<bool>(
                 context,
                 MaterialPageRoute(
                   builder: (context) => AddExpenseScreen(expense: expense),
                 ),
               );
-              if (result == true) {
-                if (context.mounted) {
-                  context.read<ExpenseCubit>().loadExpenses();
-                }
+
+              if (context.mounted) {
+                context.read<ExpenseCubit>().loadExpenses();
               }
             },
             backgroundColor: Colors.blue,

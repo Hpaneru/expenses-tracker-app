@@ -1,12 +1,13 @@
+import 'package:uuid/uuid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:uuid/uuid.dart';
+
 import '../../../core/di/injector.dart';
-import '../../../core/utils/date_time_utils.dart';
-import '../../../domain/models/expense.dart';
 import '../bloc/add_expense_cubit.dart';
 import '../bloc/add_expense_state.dart';
+import '../../../domain/models/expense.dart';
+import '../../../core/utils/date_time_utils.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final Expense? expense;
@@ -147,8 +148,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Amount',
                           hintText: 'Enter amount',
-                          prefixIcon: Icon(Icons.attach_money),
-                          prefixText: '\$ ',
+                          prefixIcon: Icon(Icons.money),
+                          prefixText: 'Rs. ',
                         ),
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,

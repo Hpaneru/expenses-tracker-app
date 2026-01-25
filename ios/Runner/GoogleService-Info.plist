@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.expensesTrackerApp</string>
+	<string>com.expensesTrackerApp.hp</string>
 	<key>PROJECT_ID</key>
 	<string>expenses-tracker-4f843</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:322729039258:ios:2c3a18047b1f6071ddd623</string>
+	<string>1:322729039258:ios:a041d0bad2c3dde3ddd623</string>
 </dict>
 </plist>

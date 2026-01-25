@@ -67,7 +67,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           ListTile(
             title: const Text('Developer'),
-            subtitle: const Text('Made with ❤️ by HP'),
+            subtitle: const Text('Crafted with ❤️ by HP | Vibe Coding'),
             leading: const Icon(Icons.code),
           ),
         ],

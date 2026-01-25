@@ -66,10 +66,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDsMjtIGhDHIxaDSpsqryFQX18HgkyplJ8',
-    appId: '1:322729039258:ios:2c3a18047b1f6071ddd623',
+    appId: '1:322729039258:ios:a041d0bad2c3dde3ddd623',
     messagingSenderId: '322729039258',
     projectId: 'expenses-tracker-4f843',
     storageBucket: 'expenses-tracker-4f843.firebasestorage.app',
-    iosBundleId: 'com.expensesTrackerApp',
+    iosBundleId: 'com.expensesTrackerApp.hp',
   );
+
 }

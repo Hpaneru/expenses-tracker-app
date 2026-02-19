@@ -19,6 +19,9 @@ dependencies:
   # Dependency Injection
   get_it: ^7.7.0
 
+  # Networking
+  dio: ^5.7.0
+
   # Functional helpers
   fpdart: ^1.1.0
 

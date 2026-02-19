@@ -1,11 +1,16 @@
+import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/sources/expense_local_source.dart';
+import '../../data/sources/ipo_result_network.dart';
 import '../../data/repositories/expense_repository_impl.dart';
+import '../../data/repositories/ipo_result_repo_impl.dart';
 import '../../domain/models/expense.dart';
 import '../../domain/repositories/expense_repository.dart';
+import '../../domain/repositories/ipo_result_repo.dart';
+import '../../features/ipoResult/bloc/ipo_result_cubit.dart';
 import '../../features/expenses/bloc/expense_cubit.dart';
 import '../../features/expenses/bloc/add_expense_cubit.dart';
 import '../../features/theme/bloc/theme_cubit.dart';
@@ -22,18 +27,26 @@ Future<void> setupDependencies() async {
   final prefs = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(prefs);
 
+  // Networking
+  sl.registerLazySingleton<Dio>(() => Dio());
+
   // Data sources
   final expenseLocalDataSource = ExpenseLocalDataSource();
   await expenseLocalDataSource.init();
   sl.registerSingleton<ExpenseLocalDataSource>(expenseLocalDataSource);
+  sl.registerLazySingleton<IpoResultNetwork>(() => IpoResultNetwork(sl()));
 
   // Repositories
   sl.registerLazySingleton<ExpenseRepository>(
     () => ExpenseRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<IpoResultRepository>(
+    () => IpoResultRepositoryImpl(sl()),
   );
 
   // Cubits
   sl.registerFactory(() => ThemeCubit(sl()));
   sl.registerFactory(() => ExpenseCubit(sl()));
   sl.registerFactory(() => AddExpenseCubit(sl()));
+  sl.registerFactory(() => IpoResultCubit(sl()));
 }

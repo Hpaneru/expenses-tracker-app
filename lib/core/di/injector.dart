@@ -6,11 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/sources/expense_local_source.dart';
 import '../../data/sources/ipo_result_network.dart';
 import '../../data/repositories/expense_repository_impl.dart';
-import '../../data/repositories/ipo_result_repo_impl.dart';
+import '../../data/repositories/ipo_result_repo_impl.dart' as old_repo_impl;
 import '../../domain/models/expense.dart';
 import '../../domain/repositories/expense_repository.dart';
-import '../../domain/repositories/ipo_result_repo.dart';
-import '../../features/ipoResult/bloc/ipo_result_cubit.dart';
+import '../../domain/repositories/ipo_result_repo.dart' as old_repo;
+import '../../features/ipoResult/bloc/ipo_result_cubit.dart' as old_cubit;
+import '../../features/ipoResult/presentation/cubit/ipo_result_cubit.dart';
+import '../../features/ipoResult/data/repositories/ipo_result_repository.dart';
+import '../../features/ipoResult/data/sources/ipo_result_remote_source.dart';
 import '../../features/expenses/bloc/expense_cubit.dart';
 import '../../features/expenses/bloc/add_expense_cubit.dart';
 import '../../features/theme/bloc/theme_cubit.dart';
@@ -36,17 +39,32 @@ Future<void> setupDependencies() async {
   sl.registerSingleton<ExpenseLocalDataSource>(expenseLocalDataSource);
   sl.registerLazySingleton<IpoResultNetwork>(() => IpoResultNetwork(sl()));
 
+  // New IPO Result data source
+  sl.registerLazySingleton<IpoResultRemoteSource>(
+    () => IpoResultRemoteSourceImpl(dio: sl()),
+  );
+
   // Repositories
   sl.registerLazySingleton<ExpenseRepository>(
     () => ExpenseRepositoryImpl(sl()),
   );
+
+  // Old IPO Result repository (for backward compatibility)
+  sl.registerLazySingleton<old_repo.IpoResultRepository>(
+    () => old_repo_impl.IpoResultRepositoryImpl(sl()),
+  );
+
+  // New IPO Result repository
   sl.registerLazySingleton<IpoResultRepository>(
-    () => IpoResultRepositoryImpl(sl()),
+    () => IpoResultRepositoryImpl(remoteSource: sl()),
   );
 
   // Cubits
   sl.registerFactory(() => ThemeCubit(sl()));
   sl.registerFactory(() => ExpenseCubit(sl()));
   sl.registerFactory(() => AddExpenseCubit(sl()));
-  sl.registerFactory(() => IpoResultCubit(sl()));
+  sl.registerFactory(() => old_cubit.IpoResultCubit(sl()));
+
+  // New IPO Result Cubit
+  sl.registerFactory(() => IpoResultCubit(repository: sl()));
 }

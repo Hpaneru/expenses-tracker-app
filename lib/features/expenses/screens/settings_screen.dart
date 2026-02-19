@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/theme_mode.dart' as app_theme;
 import '../../theme/bloc/theme_cubit.dart';
 import '../../theme/bloc/theme_state.dart';
+import '../../ipoResult/screen/ipo_result_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -43,6 +44,33 @@ class SettingsScreen extends StatelessWidget {
                       secondary: Icon(mode.icon),
                     );
                   }).toList(),
+                ),
+              );
+            },
+          ),
+          const Divider(),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Features',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          ListTile(
+            title: const Text('IPO Result Check'),
+            subtitle: const Text('Check your IPO allotment results'),
+            leading: const Icon(Icons.assessment_outlined),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const IPOResultScreen(),
                 ),
               );
             },

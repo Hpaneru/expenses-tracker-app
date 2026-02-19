@@ -25,6 +25,9 @@ dependencies:
   # Functional helpers
   fpdart: ^1.1.0
 
+  # JSON Serialization
+  json_annotation: ^4.8.0
+
   # Local Storage
   hive_ce: ^2.6.0
   hive_ce_flutter: ^2.1.0
@@ -40,6 +43,10 @@ dependencies:
   # UI
   google_fonts: ^6.2.1
   flutter_slidable: ^3.1.1
+  webview_flutter: ^4.10.0
+
+  # ML Kit for text recognition
+  google_mlkit_text_recognition: ^0.15.1
 
   # Firebase
   firebase_core: ^3.9.0
@@ -51,6 +58,8 @@ dependencies:
 
   # NATIVE SPLASH SCREEN
   flutter_native_splash: ^2.4.7
+  image: ^4.8.0
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +68,9 @@ dev_dependencies:
   # Build Runner for Hive
   build_runner: ^2.4.13
   hive_ce_generator: ^1.6.0
+
+  # JSON Serialization
+  json_serializable: ^6.8.0
 
   flutter_lints: ^6.0.0
 

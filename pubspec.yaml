@@ -46,6 +46,9 @@ dependencies:
 
   cupertino_icons: ^1.0.8
 
+  # NATIVE SPLASH SCREEN
+  flutter_native_splash: ^2.4.7
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -65,3 +68,16 @@ flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/icon/app_icon.png"
+
+flutter_native_splash:
+  ios: true
+  android: true
+
+  android_gravity: fill
+  ios_content_mode: scaleAspectFill
+
+  background_image: assets/splash/splash_background_image.png
+
+  android_12:
+    color: "#FFFFFF"
+    image: assets/splash/splash_logo.png

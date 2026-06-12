@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
-import '../../features/ipoResult/data/repositories/ipo_result_repository.dart';
-import '../../features/ipoResult/data/sources/ipo_result_remote_source.dart';
-import '../../features/ipoResult/presentation/cubit/ipo_result_cubit.dart';
+import '../../features/ipo_result/data/repositories/ipo_result_repository.dart';
+import '../../features/ipo_result/data/sources/ipo_result_remote_source.dart';
+import '../../features/ipo_result/presentation/cubit/ipo_result_cubit.dart';
 
 final getIt = GetIt.instance;
 

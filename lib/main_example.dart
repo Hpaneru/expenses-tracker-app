@@ -3,8 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/di/service_locator.dart';
-import 'features/ipoResult/presentation/cubit/ipo_result_cubit.dart';
-import 'features/ipoResult/screen/ipo_result_screen.dart';
+import 'features/ipo_result/presentation/cubit/ipo_result_cubit.dart';
+import 'features/ipo_result/screen/ipo_result_screen.dart';
 
 void main() {
   // Initialize all dependencies
